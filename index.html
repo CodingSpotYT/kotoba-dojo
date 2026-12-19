@@ -7,6 +7,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72'%3E%3Crect width='72' height='72' rx='18' fill='%231c1914'/%3E%3Ccircle cx='36' cy='36' r='22.5' fill='none' stroke='%23f7f1e6' stroke-width='2.4'/%3E%3Cpath d='M16 24c8-4 32-4 40 0M20 30h32M26 30v22M46 30v22' fill='none' stroke='%23f7f1e6' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="description" content="A browser dojo for hiragana and JLPT kanji. Type the reading, check the answer, and keep a daily streak. Progress stays on this device.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600&family=Manrope:wght@400;500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&family=Klee+One:wght@400;600&family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 <style>
 :root{--bg:#f3eee4;--sf:#fbf7ef;--sf2:#efe6d6;--ink:#1c1914;--mute:#6d6458;--line:#ddd2c0;--pri:#1c1914;--pri-t:#f7f1e6;--ok:#2f6b4f;--bad:#b42318;--okbg:#e4efe6;--badbg:#f6e4df;--gold:#e4b84a;--card:#fffaf1;
 --ui:'Manrope','Hiragino Sans',system-ui,sans-serif;--serif:'EB Garamond','Iowan Old Style',Georgia,serif;--jp:'Zen Kaku Gothic New','Noto Sans JP','Hiragino Sans',sans-serif}
@@ -52,7 +53,7 @@ button{cursor:pointer}
 .step .ill svg,.feat .ill svg{width:100%;height:100%;display:block}
 .step h3,.feat h3{font-family:var(--serif);font-size:28px;line-height:1.1;margin-bottom:10px;font-weight:600}
 .step p,.feat p{color:var(--mute)}
-.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:80px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:56px}
 .feat{background:var(--sf);border:1px solid var(--line);border-radius:28px;padding:28px 26px 32px;min-height:280px}
 .feat .ill{height:132px;margin-bottom:22px}
 .feat:nth-child(1),.feat:nth-child(3){background:var(--gold);color:#1c1914;border-color:transparent}
@@ -68,8 +69,14 @@ button{cursor:pointer}
 .side .mark{width:32px;height:32px}
 .nav{display:flex;align-items:center;gap:10px;background:none;border:0;text-align:left;padding:11px 12px;border-radius:10px;color:var(--mute);font-weight:500}
 .nav.on{background:var(--sf2);color:var(--ink);font-weight:700}
-.nav .ic{width:22px;height:22px;display:grid;place-items:center;flex:none}
-.nav .ic svg{width:20px;height:20px;display:block}
+.nav .ic{width:22px;height:22px;display:grid;place-items:center;flex:none;font-size:16px}
+.nav .ic.jp{font-family:var(--jp);font-size:18px;font-weight:700}
+.cathead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}
+.cathead h3{margin:0}
+.rulebtn{background:none;border:0;color:var(--mute);padding:4px 6px}
+.chip{align-items:center;text-align:center;padding:12px 8px}
+.chip .jp{font-size:22px}
+.chip.next{box-shadow:inset 0 0 0 1px var(--gold)}
 .side .sp{flex:1}
 .main{padding:28px 32px 48px;max-width:1040px;width:100%}
 .main h2{font-size:26px;margin-bottom:4px}
@@ -93,7 +100,7 @@ button{cursor:pointer}
 .chip.on{border-color:var(--pri);background:var(--sf2)}
 .chip .jp{font-family:var(--jp);font-size:20px}.chip small{color:var(--mute)}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:14px}
-.seg button{background:var(--sf);border:0;padding:9px 16px}
+.seg button{background:var(--sf);border:0;padding:9px 16px;white-space:nowrap}
 .seg button.on{background:var(--pri);color:var(--pri-t);font-weight:700}
 .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .toolbar select{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
@@ -123,6 +130,7 @@ button{cursor:pointer}
 .nav .ic{width:20px;height:20px}
 .main{padding:20px 16px 110px}
 .demo .k{font-size:88px}
+.seg button{padding:8px 10px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -174,9 +182,8 @@ button{cursor:pointer}
   <section class="hero">
     <div>
       <h1>Learn to read Japanese.</h1>
-      <p>Hiragana first, then N5 kanji. Type the reading, check the answer, and come back tomorrow.</p>
+      <p>Hiragana, then N5 kanji.</p>
       <div class="cta"><button class="btn" data-act="enter">Start learning</button><button class="btn ghost" data-act="enter" data-go="hiragana">Try hiragana</button></div>
-      <p class="note-line">No account. Progress stays on this device.</p>
     </div>
     <div class="hero-art">
       <svg class="scene" viewBox="0 0 560 280" role="img" aria-label="A quiet practice room with a notebook, lantern, and window light">
@@ -201,56 +208,6 @@ button{cursor:pointer}
       <button class="demo" id="demo" aria-label="Flip the flashcard"><div class="k" id="demoK" lang="ja">水</div><div id="demoA"><small>Tap to reveal the reading</small></div></button>
     </div>
   </section>
-  <section class="steps">
-    <article class="step">
-      <div class="ill">
-        <svg viewBox="0 0 240 148" aria-hidden="true">
-          <rect x="18" y="18" width="204" height="112" rx="18" fill="var(--sf)" stroke="var(--line)"/>
-          <rect x="42" y="38" width="86" height="72" rx="8" fill="var(--card)" stroke="var(--ink)"/>
-          <text x="68" y="86" font-size="40" fill="var(--ink)" font-family="serif">あ</text>
-          <rect x="144" y="48" width="54" height="10" rx="5" fill="var(--line)"/>
-          <rect x="144" y="70" width="42" height="10" rx="5" fill="var(--line)"/>
-          <rect x="144" y="92" width="48" height="10" rx="5" fill="var(--gold)"/>
-        </svg>
-      </div>
-      <h3>Look, then type</h3>
-      <p>A character appears. You type the reading. The answer shows immediately, so a wrong guess does not linger.</p>
-    </article>
-    <article class="step">
-      <div class="ill">
-        <svg viewBox="0 0 240 148" aria-hidden="true">
-          <rect x="18" y="18" width="204" height="112" rx="18" fill="var(--sf)" stroke="var(--line)"/>
-          <circle cx="62" cy="96" r="14" fill="var(--gold)"/>
-          <circle cx="108" cy="74" r="14" fill="var(--gold)"/>
-          <circle cx="154" cy="86" r="14" fill="var(--sf2)" stroke="var(--ink)"/>
-          <circle cx="196" cy="58" r="14" fill="var(--sf2)" stroke="var(--ink)"/>
-          <path d="M62 96c20-8 28-18 46-22s30 8 46 12 28-16 42-28" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 6"/>
-          <path d="M168 32c12-6 36-6 48 0M176 40h32M182 40v30M202 40v30" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
-        </svg>
-      </div>
-      <h3>Follow the path</h3>
-      <p>Vowels first, then each row. The dashboard names the next group that still needs work, so you are not guessing where to start.</p>
-    </article>
-    <article class="step">
-      <div class="ill">
-        <svg viewBox="0 0 240 148" aria-hidden="true">
-          <rect x="18" y="18" width="204" height="112" rx="18" fill="var(--sf)" stroke="var(--line)"/>
-          <rect x="44" y="40" width="92" height="70" rx="8" fill="var(--card)" stroke="var(--ink)"/>
-          <rect x="44" y="40" width="92" height="16" fill="var(--gold)"/>
-          <circle cx="62" cy="74" r="6" fill="var(--ok)"/>
-          <circle cx="84" cy="74" r="6" fill="var(--ok)"/>
-          <circle cx="106" cy="74" r="6" fill="var(--ok)"/>
-          <circle cx="62" cy="94" r="6" fill="var(--ok)"/>
-          <circle cx="84" cy="94" r="6" fill="var(--line)"/>
-          <circle cx="106" cy="94" r="6" fill="var(--line)"/>
-          <path d="M168 102c0-16 10-22 10-34 8 8 16 16 16 30a16 16 0 0 1-32 4z" fill="var(--gold)"/>
-          <path d="M176 96c2-8 6-12 8-18 4 6 8 10 8 18a8 8 0 0 1-16 0z" fill="var(--ink)" opacity=".25"/>
-        </svg>
-      </div>
-      <h3>Come back tomorrow</h3>
-      <p>Twenty answers counts as a day. A missed character returns before the session ends, then waits until it is due again.</p>
-    </article>
-  </section>
   <section class="feats">
     <article class="feat">
       <div class="ill">
@@ -262,8 +219,8 @@ button{cursor:pointer}
           <rect x="154" y="22" width="18" height="14" rx="2" transform="rotate(18 163 29)" fill="#fffaf1"/>
         </svg>
       </div>
-      <h3>Write your first kana</h3>
-      <p>Start with あいうえお. The gothic font keeps the strokes plain, so さ and き stay easy to tell apart.</p>
+      <h3>First kana</h3>
+      <p>Start with あいうえお.</p>
     </article>
     <article class="feat">
       <div class="ill">
@@ -276,8 +233,8 @@ button{cursor:pointer}
           <path d="M160 24c16-8 48-8 64 0M172 34h40M180 34v36M204 34v36" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
         </svg>
       </div>
-      <h3>Follow a path from zero</h3>
-      <p>Vowels, then the K-row, then dakuten. The dashboard points at the next group that still needs work.</p>
+      <h3>A clear path</h3>
+      <p>Vowels, then each row.</p>
     </article>
     <article class="feat">
       <div class="ill">
@@ -294,11 +251,10 @@ button{cursor:pointer}
           <path d="M178 96c2-10 6-14 8-22 6 8 10 14 10 22a9 9 0 0 1-18 0z" fill="#e4b84a"/>
         </svg>
       </div>
-      <h3>Keep your daily streak</h3>
-      <p>Twenty answers counts as a day. Miss a character and it comes back before the session ends.</p>
+      <h3>Daily streak</h3>
+      <p>Twenty answers counts as a day.</p>
     </article>
   </section>
-  <p class="foot">Practice in the browser. Your streak, reviews, and writing stay on this device.</p>
 </div>
 
 <div id="app" class="app hidden">
@@ -307,14 +263,14 @@ button{cursor:pointer}
       <svg class="mark" aria-hidden="true"><use href="#logoMark"/></svg>
       <span class="logo">Kotoba Dojo</span>
     </div>
-    <button class="nav on" data-view="dash"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg></span>Dashboard</button>
-    <button class="nav" data-view="hiragana"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 18V7.5A2.5 2.5 0 0 1 7.5 5H19v14H7.5A2.5 2.5 0 0 1 5 16.5"/><path d="M9 9h7M9 13h5"/></svg></span>Hiragana</button>
-    <button class="nav" data-view="kanji"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M12 4v16M4 12h16"/></svg></span>Kanji</button>
-    <button class="nav" data-view="writing"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4l11-11-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg></span>Writing</button>
-    <button class="nav" data-view="settings"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.2M12 18.3v2.2M4.8 6.4l1.6 1.6M17.6 16l1.6 1.6M3.5 12h2.2M18.3 12h2.2M4.8 17.6l1.6-1.6M17.6 8l1.6-1.6"/></svg></span>Settings</button>
+    <button class="nav on" data-view="dash"><span class="ic" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i></span>Dashboard</button>
+    <button class="nav" data-view="hiragana"><span class="ic jp" aria-hidden="true" lang="ja">あ</span>Hiragana</button>
+    <button class="nav" data-view="kanji"><span class="ic jp" aria-hidden="true" lang="ja">漢</span>Kanji</button>
+    <button class="nav" data-view="writing"><span class="ic" aria-hidden="true"><i class="fa-solid fa-pen"></i></span>Writing</button>
+    <button class="nav" data-view="settings"><span class="ic" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>Settings</button>
     <div class="sp"></div>
-    <button class="nav reset" data-act="reset"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 5.5v5h5"/></svg></span>Reset progress</button>
-    <button class="nav reset" data-act="home"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11.5 12 5l8 6.5V20H4z"/><path d="M10 20v-6h4v6"/></svg></span>Home page</button>
+    <button class="nav reset" data-act="reset"><span class="ic" aria-hidden="true"><i class="fa-solid fa-rotate-left"></i></span>Reset progress</button>
+    <button class="nav reset" data-act="home"><span class="ic" aria-hidden="true"><i class="fa-solid fa-house"></i></span>Home page</button>
   </nav>
   <main class="main" id="main"></main>
 </div>
@@ -341,7 +297,7 @@ const WORDS={sok:'いっぱい きっぷ ざっし にっき きって かっこ
 Object.entries(WORDS).forEach(([k,ws])=>G.push({key:k,name:k==='sok'?'Small っ words':'Long vowel words',cat:k,chars:ws.map(w=>({id:'h:'+w,q:w,kana:w,hira:1,a:[toRomaji(w)]}))}));
 G.push({key:'mix',name:'Mixed kana',cat:'mix',pv:'あ が きゃ',chars:[...new Map(G.filter(g=>['basic','dak','yoon'].includes(g.cat)).flatMap(g=>g.chars).map(c=>[c.id,c])).values()]});
 const CATS=['basic','dak','yoon','sok','long','mix'];
-const CAT={basic:'Basic hiragana',dak:'Dakuten and handakuten',yoon:'Yōon (combined sounds)',sok:'Small っ',long:'Long vowels',mix:'Mixed practice'};
+const CAT={basic:'Basic',dak:'Dakuten',yoon:'Yōon',sok:'Small っ',long:'Long vowels',mix:'Mixed'};
 const RULES={basic:'Each kana is one syllable: a vowel (a i u e o) or a consonant plus a vowel. Say the vowels short and clear. Four are irregular: し = shi, ち = chi, つ = tsu, ふ = fu. ん is the only lone consonant (n), and を is pronounced like お.',
 dak:'Two small marks change the sound. Dakuten (゛) voices the consonant: か→が, さ→ざ, た→だ, は→ば. Handakuten (゜) turns the は-row into p: ぱ ぴ ぷ ぺ ぽ. じ/ぢ both sound like “ji” and ず/づ like “zu”; the さ-row versions are the common ones, and typing zi or di is accepted too.',
 yoon:'A small ゃ, ゅ or ょ after an i-ending kana blends into one syllable: き + ゃ = kya, not ki-ya. The small kana must stay small; a full-size や is its own syllable. し, ち and じ drop the y: しゃ = sha, ちゅ = chu, じょ = jo.',
@@ -388,10 +344,10 @@ let W={c:'あ',mode:'guided',n:0,us:[],cur:null,rev:false,self:null};
 const wreset=(c,m)=>{W={c:c||W.c,mode:m||W.mode,n:0,us:[],cur:null,rev:false,self:null}};
 /* ---------- Dashboard ---------- */
 function nextStep(){const due=Object.keys(S.srs).filter(id=>id[0]==='h'&&S.srs[id].due<=Date.now()).length;
- if(due>=8)return{t:'Review '+due+' characters that are due',d:'Spaced repetition says these are ready for another pass.',b:'Start review',a:'due'};
- if(pc(BASC)>=60&&BAS.filter(wrOk).length<BAS.length*.3)return{t:'Learn to write what you can read',d:'Your recognition is solid. Practice stroke order and writing from memory.',b:'Open Writing',a:'write'};
+ if(due>=8)return{t:due+' due',d:'',b:'Review',a:'due'};
+ if(pc(BASC)>=60&&BAS.filter(wrOk).length<BAS.length*.3)return{t:'Writing',d:'',b:'Open',a:'write'};
  const g=PATH.find(g=>pc(g.chars)<70);
- return g?{t:'Practice '+g.name,d:CAT[g.cat]+(S.n?' is next on the path.':'. A good place to begin.'),b:'Start practice',a:'g:'+g.key}:{t:'Mixed kana',d:'Everything is learned. Keep it fresh with mixed practice.',b:'Start practice',a:'g:mix'}}
+ return g?{t:g.name,d:'',b:'Start',a:'g:'+g.key}:{t:'Mixed',d:'',b:'Start',a:'g:mix'}}
 function dash(){
  const t=S.days[today()]||0,hrs=new Date().getHours(),hi=hrs<12?'Good morning':hrs<18?'Good afternoon':'Good evening';
  const acc=(()=>{let s=0,c=0;Object.values(S.items).forEach(i=>{s+=i.s;c+=i.c});return s?Math.round(c/s*100):0})();
@@ -401,14 +357,14 @@ function dash(){
  const ids=Object.keys(S.srs),due=ids.filter(id=>S.srs[id].due<=Date.now()).length;
  const mt=(l,p)=>`<div class="row"><span style="flex:0 0 150px">${l}</span><span class="meter"><i style="width:${p}%"></i></span><span class="pct">${p}%</span></div>`;
  const ns=nextStep();
- return `<h2>${hi}</h2><p class="sub">${S.n?'Here’s where you stand.':'Start with the suggestion below.'}</p>
+ return `<h2>${hi}</h2>
  <div class="grid g4">
   <div class="panel stat"><b>${S.streak}</b><span>day streak</span></div>
   <div class="panel stat"><b>${BASC.filter(c=>mastered(c.id)).length}/${BASC.length}</b><span>basic hiragana mastered</span></div>
   <div class="panel stat"><b>${acc}%</b><span>overall accuracy</span></div>
   <div class="panel stat"><b>${S.n?(S.secs/S.n).toFixed(1):'–'}s</b><span>avg. per answer</span></div>
  </div>
- <div class="panel" style="margin-top:16px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin-bottom:2px">Continue learning</h3><b>${ns.t}</b><p class="sub" style="margin:2px 0 0">${ns.d}</p></div><button class="btn" data-rec="${ns.a}">${ns.b}</button></div>
+ <div class="panel" style="margin-top:16px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><div><h3 style="margin-bottom:2px">Next</h3><b>${ns.t}</b></div><button class="btn" data-rec="${ns.a}">${ns.b}</button></div>
  <div class="grid g2" style="margin-top:16px">
   <div class="panel"><h3>Last 7 days</h3><div class="bars">${days.map(d=>`<div title="${d.n} answers"><i style="height:${Math.round(d.n/mx*88)}px"></i>${d.l}</div>`).join('')}</div></div>
   <div class="panel" style="display:flex;gap:18px;align-items:center"><svg width="92" height="92" viewBox="0 0 84 84" role="img" aria-label="${t} of ${DAILY} answers today"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--sf2)" stroke-width="9"/><circle cx="42" cy="42" r="36" fill="none" stroke="var(--ok)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 42 42)"/></svg>
@@ -416,23 +372,22 @@ function dash(){
  </div>
  <div class="grid g2" style="margin-top:16px">
   <div class="panel"><h3>Progress</h3>${mt('Hiragana recognition',pc(BASC))}${mt('Hiragana writing',Math.round(BAS.filter(wrOk).length/BAS.length*100))}${mt('Dakuten, handakuten',pc(DAKC))}${mt('Yōon combinations',pc(YC))}${mt('Review (<b>'+due+'</b> due)',ids.length?Math.round((ids.length-due)/ids.length*100):0)}${KSETS.map(s=>mt(s.name.split(' (')[0]+' kanji',pctOf(s.chars.map(c=>'k:r'+c.kanji)))).join('')}</div>
-  <div class="panel"><h3>Needs work</h3>${wk.length?wk.map(([id,i])=>`<div class="row"><span class="jp" lang="ja" style="min-width:48px">${id.slice(id[0]==='k'?3:2)}</span><span class="meter"><i style="width:${Math.round(i.c/i.s*100)}%;background:var(--bad)"></i></span><span class="pct">${Math.round(i.c/i.s*100)}%</span></div>`).join(''):'<p class="sub">Characters you miss more than once will show up here.</p>'}</div>
+  <div class="panel"><h3>Needs work</h3>${wk.length?wk.map(([id,i])=>`<div class="row"><span class="jp" lang="ja" style="min-width:48px">${id.slice(id[0]==='k'?3:2)}</span><span class="meter"><i style="width:${Math.round(i.c/i.s*100)}%;background:var(--bad)"></i></span><span class="pct">${Math.round(i.c/i.s*100)}%</span></div>`).join(''):'<p class="note">None yet.</p>'}</div>
  </div>`}
 /* ---------- Practice setup ---------- */
 function hira(){
  const ids=new Set(G.filter(g=>sel.has(g.key)).flatMap(g=>g.chars.map(c=>c.id))),n=ids.size,learned=[...ids].filter(id=>card(id)).length;
  const nx=PATH.find(g=>pc(g.chars)<70);
- return `<h2>Hiragana</h2><p class="sub">Pick any groups, or follow the path from the top. Rules appear the first time you meet a new kind of kana.</p>
+ return `<h2>Hiragana</h2>
  <div class="seg" role="group" aria-label="Direction">${[['kr','Kana → Romaji'],['rk','Romaji → Kana'],['mix','Mixed']].map(([v,l])=>`<button class="${hmode===v?'on':''}" data-hmode="${v}">${l}</button>`).join('')}</div>
- <div class="toolbar"><button class="btn ghost sm" data-act="all">Select all</button><button class="btn ghost sm" data-act="none">Clear</button><b>${n} characters</b><label>Length <select data-hsize>${[10,20,'All'].map(v=>`<option ${v===hsize?'selected':''}>${v}</option>`).join('')}</select></label></div>
- ${CATS.map(c=>`<div class="toolbar" style="margin-top:16px"><h3>${CAT[c]}</h3><button class="btn ghost sm" data-rule="${c}">Rules</button></div><div class="chips">${G.filter(g=>g.cat===c).map(g=>`<button class="chip ${sel.has(g.key)?'on':''}" data-row="${g.key}" aria-pressed="${sel.has(g.key)}"><span class="jp" lang="ja">${g.pv||g.chars.slice(0,g.cat==='sok'||g.cat==='long'?2:5).map(c=>c.q).join(g.cat==='sok'||g.cat==='long'?' ':'')}</span><small>${g.name} · ${pc(g.chars)}%${nx===g?' · next':''}</small></button>`).join('')}</div>`).join('')}
- <div class="toolbar"><button class="btn" data-act="start-h" ${n?'':'disabled'}>Start practice</button><button class="btn ghost" data-act="review-h" ${learned?'':'disabled'}>Review learned (${learned})</button></div>
- <p class="hint">Start practice mixes due reviews with a few new characters. Review learned goes through everything you’ve already seen in the selected groups.</p>`}
+ <div class="toolbar"><button class="btn ghost sm" data-act="all">All</button><button class="btn ghost sm" data-act="none">Clear</button><span class="note">${n} selected</span><label class="note">Length <select data-hsize>${[10,20,'All'].map(v=>`<option ${v===hsize?'selected':''}>${v}</option>`).join('')}</select></label></div>
+ ${CATS.map(c=>`<div class="cathead"><h3>${CAT[c]}</h3><button class="rulebtn" data-rule="${c}" aria-label="${CAT[c]} rules"><i class="fa-solid fa-circle-info"></i></button></div><div class="chips">${G.filter(g=>g.cat===c).map(g=>`<button class="chip ${sel.has(g.key)?'on':''} ${nx===g?'next':''}" data-row="${g.key}" aria-pressed="${sel.has(g.key)}" aria-label="${g.name}"><span class="jp" lang="ja">${g.pv||g.chars.slice(0,g.cat==='sok'||g.cat==='long'?2:5).map(c=>c.q).join(g.cat==='sok'||g.cat==='long'?' ':'')}</span></button>`).join('')}</div>`).join('')}
+ <div class="toolbar"><button class="btn" data-act="start-h" ${n?'':'disabled'}>Start</button><button class="btn ghost" data-act="review-h" ${learned?'':'disabled'}>Review (${learned})</button></div>`}
 function kan(){
  const n=KSETS.filter(s=>ksel.has(s.key)).reduce((a,s)=>a+s.chars.length,0);
- return `<h2>Kanji</h2><p class="sub">Sessions bring back kanji that are due and add a few new ones.</p>
+ return `<h2>Kanji</h2>
  <div class="seg" role="group" aria-label="Quiz mode"><button class="${kmode==='reading'?'on':''}" data-mode="reading">Reading</button><button class="${kmode==='meaning'?'on':''}" data-mode="meaning">Meaning</button></div>
- <div class="chips">${KSETS.map(s=>`<button class="chip ${ksel.has(s.key)?'on':''}" data-kset="${s.key}" aria-pressed="${ksel.has(s.key)}"><span class="jp">${s.chars.slice(0,4).map(c=>c.kanji).join('')}</span><small>${s.name} · ${s.chars.length} kanji</small></button>`).join('')}</div>
+ <div class="chips">${KSETS.map(s=>`<button class="chip ${ksel.has(s.key)?'on':''}" data-kset="${s.key}" aria-pressed="${ksel.has(s.key)}" aria-label="${s.name}"><span class="jp">${s.chars.slice(0,4).map(c=>c.kanji).join('')}</span></button>`).join('')}</div>
  <div class="toolbar"><label>Session length <select data-size>${[5,10,20].map(v=>`<option ${v===size?'selected':''}>${v}</option>`).join('')}</select></label><button class="btn" data-act="start-k" ${n?'':'disabled'}>Start practice</button></div>`}
 /* ---------- Quiz ---------- */
 const mkH=all=>{const items=[...new Map(G.filter(g=>sel.has(g.key)).flatMap(g=>g.chars).map(c=>[c.id,c])).values()];
@@ -501,17 +456,16 @@ function wInit(){const cv=$('#cv');if(!cv)return;cdraw();
  cv.onpointerup=cv.onpointercancel=()=>{if(!W.cur)return;const u=W.cur;if(W.mode==='guided')gcheck(u);else{W.us.push(u);W.cur=null;cdraw()}};
  const n=strokes(W.c).length;wmsg(W.mode==='guided'?(W.n>=n?'All strokes done. Switch to Free practice to write it from memory.':'Stroke '+(W.n+1)+' of '+n+'. Start at the red dot.'):W.self==='1'?'Recorded. Do it again from memory to build it up.':W.self==='0'?'Recorded. Study the reference, then hit Retry.':W.rev?'Compare your writing with the blue reference, then say how it went.':'Write “'+RM[W.c]+'” from memory.')}
 function settings(){
- return `<h2>Settings</h2><p class="sub">Theme and Japanese type. These stay on this device, separate from your study progress.</p>
+ return `<h2>Settings</h2>
  <div class="panel set">
   <label>Theme <select data-pref="theme"><option value="paper">Paper</option><option value="light">Light</option><option value="dark">Dark</option><option value="ink">Ink</option></select></label>
-  <label>Japanese font <select data-pref="font"><option value="gothic">Gothic · easy to read</option><option value="textbook">Textbook · kyokasho</option><option value="mincho">Mincho · print</option><option value="rounded">Rounded gothic</option></select></label>
-  <p class="note">Gothic is the default. It has even strokes and almost no serifs, closer to the print you see on signs and in many learner materials. Textbook copies the handwritten forms used in school books. Mincho is the serif face used in novels and newspapers. Rounded gothic softens the corners.</p>
+  <label>Japanese font <select data-pref="font"><option value="gothic">Gothic</option><option value="textbook">Textbook</option><option value="mincho">Mincho</option><option value="rounded">Rounded</option></select></label>
   <p class="jp" lang="ja" style="font-size:42px;margin-top:8px">あさひ 日本語 勉強</p>
  </div>`}
 function writing(){
  const c=W.c,all=[...BAS,...DAKS,...SMALLK],sm=smp(c),g=W.mode==='guided',showRef=g||W.rev,w=S.wr[c];
  const chip=ch=>{const x=S.wr[ch];return `<button class="wch ${ch===c?'on':''} ${wrOk(ch)?'ok':x?'try':''}" data-wc="${ch}" lang="ja" aria-label="${ch}">${ch}</button>`};
- return `<h2>Writing</h2><p class="sub">Learn the stroke order, then write each character from memory. Writing progress is tracked apart from recognition.</p>
+ return `<h2>Writing</h2>
  <div class="seg" role="group" aria-label="Writing mode"><button class="${g?'on':''}" data-wmode="guided">Guided</button><button class="${g?'':'on'}" data-wmode="free">Free practice</button></div>
  <div class="wgrid">${all.map(chip).join('')}</div>
  <div class="wsp"><div class="panel"><h3>Reference · ${RM[c]}</h3>${showRef?`<div class="refrow"><div class="kyo" lang="ja">${c}</div><div id="rsvg">${refSvg(c,1)}</div></div><button class="btn ghost sm" data-act="replay" style="margin:10px 0">Replay strokes</button><p class="hint" style="margin:0 0 4px">Numbers show the order; each stroke starts at its number.</p><ol class="dirs">${sm.map(p=>`<li>${dirTxt(p)}</li>`).join('')}</ol>`:'<p class="sub">The reference is hidden so you have to recall the shape. Write it, then reveal it to compare.</p>'}${w?`<p class="hint">Attempts: ${w.a} · Guided done: ${w.g?'yes':'no'} · Written from memory correctly: ${w.f}×</p>`:''}</div>
