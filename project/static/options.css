@@ -1,0 +1,26 @@
+.layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); max-width: 940px; margin: 0 auto; min-height: 100vh; }
+nav { padding: 24px 14px; border-right: 1px solid var(--bd); position: sticky; top: 0; height: 100vh; }
+.brand { display: flex; gap: 10px; align-items: center; margin: 0 8px 22px; }
+.mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--ac); color: var(--ac-fg); font-weight: 700; }
+nav a { display: block; padding: 7px 10px; border-radius: 7px; color: var(--mut); text-decoration: none; margin-bottom: 2px; }
+nav a:hover { background: var(--chip); color: var(--fg); }
+nav a.on { background: var(--chip); color: var(--fg); font-weight: 600; }
+main { padding: 24px 32px 60px; }
+section.group { margin-bottom: 34px; scroll-margin-top: 20px; }
+section.group > h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: .01em; }
+.card { background: var(--surface); border: 1px solid var(--bd); border-radius: 10px; }
+.item { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; align-items: center; padding: 11px 16px; border-bottom: 1px solid var(--bd); }
+.item:last-child { border-bottom: 0; }
+.item .lbl { font-weight: 500; } .item .hint { grid-column: 1; color: var(--mut); font-size: 12px; margin-top: -2px; }
+.item .ctl { display: flex; align-items: center; gap: 10px; grid-row: 1; grid-column: 2; }
+.item .val { min-width: 42px; text-align: right; color: var(--mut); font-variant-numeric: tabular-nums; }
+.item[hidden] { display: none; }
+textarea { width: 260px; height: 84px; resize: vertical; font-family: ui-monospace, monospace; font-size: 12px; }
+.preview { padding: 18px 20px; border-bottom: 1px solid var(--bd); font-size: 22px; line-height: 2.1; background: var(--surface); border-radius: 10px 10px 0 0; }
+.preview.dark { background: #1b1b1d; color: #eee; }
+.preview .small { font-size: 12px; color: var(--mut); display: block; line-height: 1.4; margin-bottom: 4px; }
+.shortcut { min-width: 110px; text-align: center; cursor: pointer; }
+.actions { display: flex; gap: 8px; padding: 12px 16px; align-items: center; flex-wrap: wrap; }
+.actions .hint { color: var(--mut); font-size: 12px; }
+.credits { color: var(--mut); font-size: 12px; margin-top: 30px; } .credits a { color: var(--ac); }
+@media (max-width: 700px) { .layout { grid-template-columns: 1fr; } nav { display: none; } main { padding: 16px; } }

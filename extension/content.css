@@ -1,0 +1,51 @@
+/* Furigana Studio — page styles. Colours/sizes come from CSS variables set on :root by the content script. */
+.fgn-wrap { display: contents; }
+.fgn-tok { display: inline; }
+
+ruby.fgn-ruby { ruby-position: over; ruby-align: var(--fgn-align, center); }
+ruby.fgn-ruby > rt {
+  font-size: var(--fgn-size, 55%);
+  color: var(--fgn-color, inherit);
+  font-family: var(--fgn-font, inherit);
+  font-weight: var(--fgn-weight, inherit);
+  line-height: 1.1;
+  letter-spacing: 0;
+  text-transform: none;
+  font-style: normal;
+  text-shadow: var(--fgn-shadow, none);
+  background: var(--fgn-bg, transparent);
+  border-radius: 3px;
+  transform: translateY(calc(-1 * var(--fgn-gap, 0px)));
+  user-select: none;
+  -webkit-user-select: none;
+}
+ruby.fgn-ruby > rp { display: none; }
+
+/* Replacement mode */
+.fgn-rep { cursor: inherit; }
+.fgn-rep > .fgn-rep-r {
+  color: var(--fgn-color, inherit);
+  font-family: var(--fgn-font, inherit);
+  font-weight: var(--fgn-weight, inherit);
+  text-shadow: var(--fgn-shadow, none);
+  background: var(--fgn-bg, transparent);
+  border-radius: 3px;
+}
+.fgn-rep > .fgn-rep-o { display: none; }
+html.fgn-reveal .fgn-rep > .fgn-rep-o { display: inline; }
+html.fgn-reveal .fgn-rep > .fgn-rep-r { display: none; }
+.fgn-sp { white-space: pre; }
+html.fgn-reveal .fgn-sp { display: none; }
+html[data-fgn-reveal="hover"] .fgn-rep:hover > .fgn-rep-o { display: inline; }
+html[data-fgn-reveal="hover"] .fgn-rep:hover > .fgn-rep-r { display: none; }
+
+html[data-fgn-dict="on"] .fgn-tok { cursor: pointer; }
+html[data-fgn-dict="on"] .fgn-tok:hover { background: rgba(127, 127, 127, 0.16); border-radius: 3px; }
+
+/* YouTube captions: independent size/colour so they stay legible on the dark caption box */
+.ytp-caption-window-container ruby.fgn-ruby > rt {
+  font-size: var(--fgn-yt-size, 60%);
+  color: var(--fgn-yt-color, inherit);
+}
+.ytp-caption-window-container .fgn-rep > .fgn-rep-r { color: var(--fgn-yt-color, inherit); }
+.ytp-caption-window-container .ytp-caption-segment { cursor: pointer; }

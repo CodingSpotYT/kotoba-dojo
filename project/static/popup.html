@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Furigana Studio</title>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="popup.css"></head>
+<body>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true">ふ</span><div><strong>Furigana Studio</strong><div class="muted" id="site">…</div></div></div>
+  <label class="switch" title="Master switch"><input type="checkbox" id="enabled"><span class="track"></span></label>
+</header>
+<section class="rows">
+  <label class="row"><span>Furigana</span><span class="switch"><input type="checkbox" id="furigana"><span class="track"></span></span></label>
+  <label class="row"><span>Translate to Japanese</span><span class="switch"><input type="checkbox" id="translateEnabled"><span class="track"></span></span></label>
+  <label class="row"><span>On this site</span><span class="switch"><input type="checkbox" id="site-on"><span class="track"></span></span></label>
+  <label class="row"><span>Never translate this site</span><span class="switch"><input type="checkbox" id="site-notr"><span class="track"></span></span></label>
+  <label class="row"><span>YouTube subtitles</span><span class="switch"><input type="checkbox" id="ytEnabled"><span class="track"></span></span></label>
+  <label class="row"><span>Display</span>
+    <select id="displayMode"><option value="ruby">Ruby (above)</option><option value="replace">Replace with kana</option></select></label>
+</section>
+<section class="dict">
+  <form id="dform"><input type="search" id="q" placeholder="Look up a word…  食べる / たべる" autocomplete="off"><button class="btn" type="submit">Look up</button></form>
+  <div id="result" aria-live="polite"></div>
+</section>
+<section class="status" id="status"><span class="dot"></span><span id="status-text">Checking…</span></section>
+<footer><button class="btn" id="open-options">Settings</button><span class="muted" id="hint"></span></footer>
+<script src="popup.js"></script>
+</body></html>
