@@ -155,6 +155,23 @@ button{cursor:pointer}
 .dirs{padding-left:22px;color:var(--mute);font-size:14px}
 #cv{width:100%;max-width:340px;aspect-ratio:1;touch-action:none;border:1px solid var(--line);border-radius:16px;display:block;margin:0 auto 10px}
 @media (max-width:820px){.wsp{grid-template-columns:1fr}}
+.path{max-width:420px;margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px}
+.unit{align-self:stretch;background:var(--ok);color:var(--bg);border-radius:16px;padding:14px 18px;margin-top:14px;display:flex;flex-direction:column}.unit span{font-size:20px;font-weight:700}
+.node{background:none;border:0;color:var(--ink);font:inherit;cursor:pointer;transform:translateX(var(--x));display:flex;flex-direction:column;align-items:center;gap:8px}
+.node i{width:72px;height:66px;border-radius:50%;display:grid;place-items:center;font:700 24px/1 system-ui;background:var(--sf2);box-shadow:0 7px 0 var(--line)}
+.node.done i{background:var(--gold);color:#221a05;box-shadow:0 7px 0 #9c7a22}.node.cur i{background:var(--ok);color:var(--bg);box-shadow:0 7px 0 var(--line),0 0 0 7px var(--okbg)}.node:active i{translate:0 4px}
+.les{max-width:600px;margin:auto;min-height:80vh;display:flex;flex-direction:column;gap:14px}
+.ltop{display:flex;gap:14px;align-items:center}.x{background:none;border:0;color:var(--mute);font-size:22px;cursor:pointer}
+.bar{flex:1;height:16px;background:var(--sf2);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .3s}
+.prompt,.tip{font-size:19px;line-height:1.6;margin:0}
+.opt,.tile,.bubble{background:var(--card);color:var(--ink);border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;font:inherit;font-size:18px;padding:12px 16px;cursor:pointer}
+.opt{text-align:left}.opt.on{border-color:var(--ok);background:var(--okbg)}.bubble{align-self:flex-start;font-size:24px}
+.tile{font-size:22px;padding:9px 15px}.ghosted{background:var(--sf2);color:transparent;min-width:52px}
+.lines,.bank{display:flex;flex-wrap:wrap;gap:10px}.lines{min-height:136px;align-content:flex-start;background:repeating-linear-gradient(transparent 0 66px,var(--line) 66px 68px)}.bank{justify-content:center}
+.foot-bar{margin-top:auto;position:sticky;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px;border-top:2px solid var(--line);background:var(--bg)}
+.foot-bar.ok{background:var(--okbg)}.foot-bar.no{background:var(--badbg)}.foot-bar b,.foot-bar span{display:block}
+.duo{margin-left:auto;background:var(--ok);color:var(--bg);border:0;border-radius:14px;box-shadow:0 5px 0 var(--line);font:700 16px system-ui;padding:14px 34px;cursor:pointer}.duo:disabled{background:var(--sf2);color:var(--mute);cursor:default}.foot-bar.no .duo{background:var(--bad)}
+.done-scr{align-items:center;justify-content:center;text-align:center}.done-scr .big{font-size:64px;color:var(--ok)}.done-scr .duo{margin:0}
 </style>
 </head>
 <body>
@@ -264,7 +281,9 @@ button{cursor:pointer}
       <span class="logo">Kotoba Dojo</span>
     </div>
     <button class="nav on" data-view="dash"><span class="ic" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i></span>Dashboard</button>
+    <button class="nav" data-view="learn"><span class="ic jp" aria-hidden="true">学</span>Learn</button>
     <button class="nav" data-view="hiragana"><span class="ic jp" aria-hidden="true" lang="ja">あ</span>Hiragana</button>
+    <button class="nav" data-view="katakana"><span class="ic jp" aria-hidden="true">ア</span>Katakana</button>
     <button class="nav" data-view="kanji"><span class="ic jp" aria-hidden="true" lang="ja">漢</span>Kanji</button>
     <button class="nav" data-view="writing"><span class="ic" aria-hidden="true"><i class="fa-solid fa-pen"></i></span>Writing</button>
     <button class="nav" data-view="settings"><span class="ic" aria-hidden="true"><i class="fa-solid fa-gear"></i></span>Settings</button>
@@ -371,17 +390,17 @@ function dash(){
    <div><h3 style="margin:0">Daily goal</h3><p class="sub" style="margin:2px 0 0">${t}/${DAILY} answers today</p></div></div>
  </div>
  <div class="grid g2" style="margin-top:16px">
-  <div class="panel"><h3>Progress</h3>${mt('Hiragana recognition',pc(BASC))}${mt('Hiragana writing',Math.round(BAS.filter(wrOk).length/BAS.length*100))}${mt('Dakuten, handakuten',pc(DAKC))}${mt('Yōon combinations',pc(YC))}${mt('Review (<b>'+due+'</b> due)',ids.length?Math.round((ids.length-due)/ids.length*100):0)}${KSETS.map(s=>mt(s.name.split(' (')[0]+' kanji',pctOf(s.chars.map(c=>'k:r'+c.kanji)))).join('')}</div>
+  <div class="panel"><h3>Progress</h3>${mt('Hiragana recognition',pc(BASC))}${mt('Katakana recognition',pc(KBAS))}${mt('Grammar lessons',Math.round(Object.keys(S.learn||{}).length/LS.length*100))}${mt('Hiragana writing',Math.round(BAS.filter(wrOk).length/BAS.length*100))}${mt('Dakuten, handakuten',pc(DAKC))}${mt('Yōon combinations',pc(YC))}${mt('Review (<b>'+due+'</b> due)',ids.length?Math.round((ids.length-due)/ids.length*100):0)}${KSETS.map(s=>mt(s.name.split(' (')[0]+' kanji',pctOf(s.chars.map(c=>'k:r'+c.kanji)))).join('')}</div>
   <div class="panel"><h3>Needs work</h3>${wk.length?wk.map(([id,i])=>`<div class="row"><span class="jp" lang="ja" style="min-width:48px">${id.slice(id[0]==='k'?3:2)}</span><span class="meter"><i style="width:${Math.round(i.c/i.s*100)}%;background:var(--bad)"></i></span><span class="pct">${Math.round(i.c/i.s*100)}%</span></div>`).join(''):'<p class="note">None yet.</p>'}</div>
  </div>`}
 /* ---------- Practice setup ---------- */
 function hira(){
  const ids=new Set(G.filter(g=>sel.has(g.key)).flatMap(g=>g.chars.map(c=>c.id))),n=ids.size,learned=[...ids].filter(id=>card(id)).length;
- const nx=PATH.find(g=>pc(g.chars)<70);
- return `<h2>Hiragana</h2>
+ const nx=G.filter(g=>g.cat!=='mix'&&!!g.kata===KT).find(g=>pc(g.chars)<70);
+ return `<h2>${KT?'Katakana':'Hiragana'}</h2>
  <div class="seg" role="group" aria-label="Direction">${[['kr','Kana → Romaji'],['rk','Romaji → Kana'],['mix','Mixed']].map(([v,l])=>`<button class="${hmode===v?'on':''}" data-hmode="${v}">${l}</button>`).join('')}</div>
  <div class="toolbar"><button class="btn ghost sm" data-act="all">All</button><button class="btn ghost sm" data-act="none">Clear</button><span class="note">${n} selected</span><label class="note">Length <select data-hsize>${[10,20,'All'].map(v=>`<option ${v===hsize?'selected':''}>${v}</option>`).join('')}</select></label></div>
- ${CATS.map(c=>`<div class="cathead"><h3>${CAT[c]}</h3><button class="rulebtn" data-rule="${c}" aria-label="${CAT[c]} rules"><i class="fa-solid fa-circle-info"></i></button></div><div class="chips">${G.filter(g=>g.cat===c).map(g=>`<button class="chip ${sel.has(g.key)?'on':''} ${nx===g?'next':''}" data-row="${g.key}" aria-pressed="${sel.has(g.key)}" aria-label="${g.name}"><span class="jp" lang="ja">${g.pv||g.chars.slice(0,g.cat==='sok'||g.cat==='long'?2:5).map(c=>c.q).join(g.cat==='sok'||g.cat==='long'?' ':'')}</span></button>`).join('')}</div>`).join('')}
+ ${CATS.map(c=>`<div class="cathead"><h3>${CAT[c]}</h3><button class="rulebtn" data-rule="${c}" aria-label="${CAT[c]} rules"><i class="fa-solid fa-circle-info"></i></button></div><div class="chips">${G.filter(g=>g.cat===c&&!!g.kata===KT).map(g=>`<button class="chip ${sel.has(g.key)?'on':''} ${nx===g?'next':''}" data-row="${g.key}" aria-pressed="${sel.has(g.key)}" aria-label="${g.name}"><span class="jp" lang="ja">${g.pv||g.chars.slice(0,g.cat==='sok'||g.cat==='long'?2:5).map(c=>c.q).join(g.cat==='sok'||g.cat==='long'?' ':'')}</span></button>`).join('')}</div>`).join('')}
  <div class="toolbar"><button class="btn" data-act="start-h" ${n?'':'disabled'}>Start</button><button class="btn ghost" data-act="review-h" ${learned?'':'disabled'}>Review (${learned})</button></div>`}
 function kan(){
  const n=KSETS.filter(s=>ksel.has(s.key)).reduce((a,s)=>a+s.chars.length,0);
@@ -397,19 +416,19 @@ const mkK=()=>pick(KSETS.filter(s=>ksel.has(s.key)).flatMap(s=>s.chars.map(c=>kI
 function startQuiz(mk,back){Q={mk,back,i:0,res:[],items:mk()};if(!Q.items.length)return show(back);
  const p=[...new Set(Q.items.map(x=>x.kana).filter(Boolean))];Q.pool=p.length>=4?p:p.concat(shuffle(BAS).slice(0,4));drawQ()}
 function beginH(all){const cats=[...new Set(G.filter(g=>sel.has(g.key)).map(g=>g.cat))].filter(c=>c!=='mix'&&!S.intro[c]);
- const go=()=>startQuiz(()=>mkH(all),'hiragana');cats.length?intro(cats,go):go()}
+ const go=()=>startQuiz(()=>mkH(all),view==='katakana'?view:'hiragana');cats.length?intro(cats,go):go()}
 function intro(cats,cb,back){pend=()=>{cats.forEach(c=>S.intro[c]=1);save();cb()};
  $('#main').innerHTML=`<div class="qwrap" style="text-align:left"><h2>${cats.length>1?'New kana groups':CAT[cats[0]]}</h2><p class="sub">${back?'The rules for this group.':'A quick look at the rules before you start.'}</p>${cats.map(c=>`<div class="panel" style="margin-bottom:12px"><h3>${CAT[c]}</h3><p>${RULES[c]}</p></div>`).join('')}<button class="btn" data-act="intro-go">${back?'Back to groups':'Start practice'}</button></div>`}
 function drawQ(){
  const it=Q.items[Q.i];Q.t0=Date.now();Q.done=false;const rk=it.dir==='rk';
- const ph=rk?'Or type the hiragana':it.hira?'Type the romaji':it.id[2]==='m'?'Type the English meaning':'Type the reading';
+ const ph=rk?'Or type the kana':it.hira?'Type the romaji':it.id[2]==='m'?'Type the English meaning':'Type the reading';
  const ch=rk?shuffle([it.kana,...shuffle(Q.pool.filter(k=>k!==it.kana)).slice(0,3)]):[];
  $('#main').innerHTML=`<div class="qwrap"><div class="qtop"><button class="btn ghost sm" data-act="quit">Quit</button><span class="meter"><i style="width:${Q.i/Q.items.length*100}%"></i></span><span>${Q.i+1}/${Q.items.length}</span></div>
  <div class="qcard"><div class="k ${rk?'lat':''}" lang="${rk?'en':'ja'}">${rk?it.a[0]:it.q}</div>${rk?`<div class="choices">${ch.map(c=>`<button class="btn ghost" data-ch="${c}" lang="ja">${c}</button>`).join('')}</div>`:''}<input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ph}" aria-label="Your answer"><div id="fb" class="fb hidden" aria-live="polite"></div><p class="hint" id="hint">Press Enter to check</p></div></div>`;
  const inp=$('#ans');if(!rk||!matchMedia('(pointer:coarse)').matches)inp.focus();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();Q.done?next():check(inp.value)}}}
 function check(u){
  if(Q.done)return;const it=Q.items[Q.i];u=(u||'').trim();if(!u)return;
- const ok=it.dir==='rk'?u===it.kana:it.hira?it.a.some(a=>norm(a)===norm(u)):it.a.some(a=>a.toLowerCase()===u.toLowerCase()),t=Math.min(30,(Date.now()-Q.t0)/1000);
+ const ok=it.dir==='rk'?u===it.kana:it.exact?it.a.includes(u.toLowerCase()):it.hira?it.a.some(a=>norm(a)===norm(u)):it.a.some(a=>a.toLowerCase()===u.toLowerCase()),t=Math.min(30,(Date.now()-Q.t0)/1000);
  if(!it.retry){rec(it.id,ok,t);Q.res.push({it,ok,u,t});if(!ok)Q.items.splice(Math.min(Q.i+3,Q.items.length),0,{...it,retry:true,dir:it.hira&&hmode==='mix'?(it.dir==='kr'?'rk':'kr'):it.dir})}
  save();Q.done=true;
  const f=$('#fb');f.className='fb '+(ok?'ok':'no');f.innerHTML=`<b>${ok?'Correct':'Not quite'}</b><span>${ok?(it.dir==='rk'?it.kana+' = '+it.a[0]:''):'Answer: '+(it.dir==='rk'?it.kana:it.a.slice(0,4).join(', '))}${it.info?(ok?'':'. ')+it.info:''}${!ok&&!it.retry?' · This one will come back shortly.':''}</span>`;
@@ -461,6 +480,7 @@ function settings(){
   <label>Theme <select data-pref="theme"><option value="paper">Paper</option><option value="light">Light</option><option value="dark">Dark</option><option value="ink">Ink</option></select></label>
   <label>Japanese font <select data-pref="font"><option value="gothic">Gothic</option><option value="textbook">Textbook</option><option value="mincho">Mincho</option><option value="rounded">Rounded</option></select></label>
   <p class="jp" lang="ja" style="font-size:42px;margin-top:8px">あさひ 日本語 勉強</p>
+   <button class="btn ghost" data-act="export">Export progress</button><label>Import progress <input type="file" id="imp" accept=".json"></label>
  </div>`}
 function writing(){
  const c=W.c,all=[...BAS,...DAKS,...SMALLK],sm=smp(c),g=W.mode==='guided',showRef=g||W.rev,w=S.wr[c];
@@ -474,7 +494,7 @@ function writing(){
  <p class="foot">Stroke data: KanjiVG, CC BY-SA 3.0.</p>`}
 /* ---------- Routing & events ---------- */
 function show(v){view=v;Q=null;document.querySelectorAll('.nav[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
- $('#main').innerHTML={dash,hiragana:hira,kanji:kan,writing,settings}[v]();if(v==='writing')wInit();if(v==='settings')applyPrefs();window.scrollTo(0,0)}
+ $('#main').innerHTML={dash,learn,katakana:kata,hiragana:()=>{setKT(false);return hira()},kanji:kan,writing,settings}[v]();if(v==='writing')wInit();if(v==='settings')applyPrefs();window.scrollTo(0,0)}
 function enter(v){try{localStorage.setItem('kotobaDojoEntered','1')}catch(e){}
  $('#landing').classList.add('hidden');$('#app').classList.remove('hidden');show(v||'dash')}
 document.addEventListener('click',e=>{
@@ -485,14 +505,14 @@ document.addEventListener('click',e=>{
  if(d.view){show(d.view);return}
  if(d.act==='home'){$('#app').classList.add('hidden');$('#landing').classList.remove('hidden');window.scrollTo(0,0);return}
  if(d.act==='reset'){if(confirm('Reset all progress on this device?')){S=blank();save();show(view)}return}
- if(d.rec){const r=d.rec;if(r==='due')startQuiz(mkD,'hiragana');else if(r==='write'){wreset(BAS.find(x=>!wrOk(x))||'あ','guided');show('writing')}else{sel=new Set([r.slice(2)]);beginH(false)}return}
- if(d.rule){intro([d.rule],()=>show('hiragana'),1);return}
+ if(d.rec){const r=d.rec;if(r==='due')startQuiz(mkD,'hiragana');else if(r==='write'){wreset(BAS.find(x=>!wrOk(x))||'あ','guided');show('writing')}else{setKT(false);sel=new Set([r.slice(2)]);beginH(false)}return}
+ if(d.rule){intro([d.rule],()=>show(view),1);return}
  if(d.act==='intro-go'){pend();return}
  if(d.ch){check(d.ch);return}
- if(d.hmode){hmode=d.hmode;show('hiragana')}
- if(d.row){sel.has(d.row)?sel.delete(d.row):sel.add(d.row);show('hiragana')}
- if(d.act==='all'){G.forEach(g=>sel.add(g.key));show('hiragana')}
- if(d.act==='none'){sel.clear();show('hiragana')}
+ if(d.hmode){hmode=d.hmode;show(view)}
+ if(d.row){sel.has(d.row)?sel.delete(d.row):sel.add(d.row);show(view)}
+ if(d.act==='all'){G.filter(g=>!!g.kata===KT).forEach(g=>sel.add(g.key));show(view)}
+ if(d.act==='none'){sel.clear();show(view)}
  if(d.kset){ksel.has(d.kset)?ksel.delete(d.kset):ksel.add(d.kset);show('kanji')}
  if(d.mode){kmode=d.mode;show('kanji')}
  if(d.act==='start-h')beginH(false);
@@ -512,6 +532,85 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.matches('[data-size]'))size=+e.target.value;if(e.target.matches('[data-hsize]'))hsize=e.target.value==='All'?'All':+e.target.value;
  if(e.target.matches('[data-pref]')){PREFS[e.target.dataset.pref]=e.target.value;applyPrefs()}});
+/* ---------- Katakana (progress is stored per character, like hiragana) ---------- */
+const toK=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));
+const kc=(q,a,x)=>({id:'h:'+q,q,kana:q,hira:1,a:[].concat(a),...x});
+const HG=G.filter(g=>g.cat!=='sok'&&g.cat!=='long'&&g.cat!=='mix');
+HG.forEach(g=>G.push({key:'K'+g.key,kata:1,name:toK(g.name),cat:g.cat,chars:g.chars.map(c=>kc(toK(c.q),c.a))}));
+const KBAS=G.filter(g=>g.kata&&g.cat==='basic').flatMap(g=>g.chars);
+const words=s=>s.split(' ').map(x=>{const[w,a,m]=x.split(':');return kc(w,a,{info:'Meaning: '+m.replace(/_/g,' ')})});
+const add=(key,cat,chars)=>G.push({key,kata:1,cat,name:key,chars});
+add('Ksok','sok',words('ベッド:beddo:bed コップ:koppu:cup サッカー:sakkaa:soccer チケット:chiketto:ticket ロック:rokku:rock'));
+add('Klong','long',words('コーヒー:koohii:coffee ゲーム:geemu:game ノート:nooto:notebook ビール:biiru:beer スーパー:suupaa:supermarket'));
+add('Kfor','foreign','ファ:fa フィ:fi フェ:fe フォ:fo ティ:ti ディ:di ウィ:wi ウェ:we ウォ:wo シェ:she ジェ:je チェ:che ヴ:vu'.split(' ').map(x=>{const[q,a]=x.split(':');return kc(q,a,{exact:1})}));
+add('Kconf','conf',[...'シツソンクケタヌス'].map(q=>KBAS.find(c=>c.q===q)));
+const uniq=a=>[...new Map(a.map(c=>[c.id,c])).values()];
+const kmix=uniq(G.filter(g=>g.kata&&['basic','dak','yoon'].includes(g.cat)).flatMap(g=>g.chars));
+add('Kmix','mix',kmix);add('Kboth','mix',uniq([...G.find(g=>g.key==='mix').chars,...kmix]));
+G.at(-2).pv='ア ガ キャ';G.at(-1).pv='あ + ア';
+CATS.splice(5,0,'foreign','conf');CAT.foreign='Foreign sounds';CAT.conf='Look-alikes';
+RULES.foreign='Katakana pairs a full kana with a small vowel to write borrowed sounds: フ + ァ = fa, テ + ィ = ti.';
+RULES.conf='シ (shi) and ン (n): short strokes sit more level and the long stroke rises from below. ツ (tsu) and ソ (so): short strokes hang more upright and the long stroke falls from above.';
+RULES.long+=' In katakana the bar ー holds the previous vowel: コーヒー = koohii.';
+let KT=false,other=new Set(['Kv','Kk']);
+const setKT=v=>{if(v!==KT){[sel,other]=[other,sel];KT=v}};
+function kata(){setKT(true);return hira()}
+/* ---------- Learn ---------- */
+const say=t=>{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/[ |]/g,''));u.lang='ja-JP';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)};
+/* lesson: [id, title, explanation, words, sentences[english, phrases], chat[they say, meaning, good reply, wrong reply]] */
+const UNITS=[['First sentences',[
+['desu','I am…','は (said “wa”) marks the topic. です goes at the end and makes it polite. Drop the topic when it is obvious.','わたし=I;がくせい=student;せんせい=teacher',[['I am a student.','わたし は|がくせい です'],['Tanaka is a teacher.','たなかさん は|せんせい です']],['がくせい です か。','Are you a student?','はい、がくせい です。','はい、がくせい を。']],
+['neg','Not and questions','ではありません means “is not” (casual: じゃない). Add か to the end to ask a question; the order stays the same.','かいしゃいん=office worker;はい=yes;いいえ=no',[['I am not a teacher.','わたし は|せんせい ではありません'],['Are you an office worker?','かいしゃいん です か']],['せんせい です か。','Are you a teacher?','いいえ、がくせい です。','いいえ、せんせい です。']],
+['kore','This and that','これ is near you, それ is near the listener, あれ is far from both. Before a noun use この, その, あの.','ほん=book;かさ=umbrella;なん=what',[['That is a book.','それ は|ほん です'],['What is this?','これ は|なん です か']],['それ は なん です か。','What is that?','これ は かさ です。','これ は なん です。']],
+['no','My, your: の','の links two nouns. The owner or describer comes first: わたしの ほん = my book.','なまえ=name;ともだち=friend;にほんご=Japanese',[['This is my book.','これ は|わたし の ほん です'],['He is my friend.','かれ は|わたし の ともだち です']],['おなまえ は なん です か。','What is your name?','わたし の なまえ は ゆき です。','わたし は なまえ の です。']],
+['mo','Me too: も','も means “also”. It replaces は, が or を; it does not stack with them.','がくせい=student;これ=this;すし=sushi',[['I am also a student.','わたし も|がくせい です'],['This is sushi too.','これ も|すし です']],['わたし は がくせい です。','I am a student.','わたし も がくせい です。','わたし は も です。']]]],
+['Daily life',[
+['part','Actions: を で に','を marks what you act on, で the method or place of an action, に a destination or time. The verb comes last.','でんしゃ=train;がっこう=school;みず=water',[['I go to school by train.','わたし は|でんしゃ で|がっこう に|いきます'],['I drink water.','わたし は|みず を|のみます']],['なん で いきます か。','How will you get there?','でんしゃ で いきます。','でんしゃ を いきます。']],
+['tense','Past and negative verbs','Polite verbs change only their ending: ます (do), ません (don’t), ました (did), ませんでした (didn’t).','きのう=yesterday;たべます=eat;みます=watch, see',[['I ate bread yesterday.','きのう|ぱん を|たべました'],['I do not watch TV.','てれび を|みません']],['あさごはん を たべました か。','Did you eat breakfast?','いいえ、たべませんでした。','いいえ、たべます でした。']],
+['aru','There is: ある, いる','Use います for people and animals, あります for things. が marks what exists and に marks where.','ねこ=cat;いす=chair;うえ=top;へや=room',[['There is a cat in the room.','へや に|ねこ が|います'],['There is a book on the chair.','いす の うえ に|ほん が|あります']],['ねこ は どこ です か。','Where is the cat?','へや に います。','へや に あります。']],
+['when','When and where','いつ is “when”, どこ is “where”. Clock times take に, but words like きょう and まいにち do not.','なんじ=what time;しちじ=seven o’clock;まいにち=every day',[['I get up at seven.','しちじ に|おきます'],['I study Japanese every day.','まいにち|にほんご を|べんきょう します']],['なんじ に ねます か。','What time do you go to bed?','じゅういちじ に ねます。','じゅういちじ を ねます。']]]],
+['Describing and wanting',[
+['iadj','い-adjectives','They sit before a noun or before です. Negative: drop い, add くない. Past: drop い, add かった.','おもしろい=interesting;たかい=expensive;あつい=hot',[['This book is interesting.','この ほん は|おもしろい です'],['Yesterday was not hot.','きのう は|あつくなかった です']],['その えいが は どう でした か。','How was that movie?','おもしろかった です。','おもしろい でした。']],
+['naadj','Likes and な-adjectives','な-adjectives take な before a noun (しずかな へや). すき (liked) is one, and the thing liked takes が.','すき=liked;しずか=quiet;おんがく=music',[['I like music.','わたし は|おんがく が すき です'],['It is a quiet room.','しずかな へや です']],['どんな たべもの が すき です か。','What food do you like?','すし が すき です。','すし を すき です。']],
+['tai','I want to','Take the verb before ます and add たい: のみます → のみたい. For wanting a thing, use ほしい with が.','いきたい=want to go;にほん=Japan;ほしい=wanted',[['I want to go to Japan.','にほん に|いきたい です'],['I want a new bag.','あたらしい かばん が|ほしい です']],['なに を のみたい です か。','What would you like to drink?','おちゃ を のみたい です。','おちゃ を のみます たい。']],
+['mashou','Making plans','ませんか invites (“won’t you…?”). ましょう agrees or suggests (“let’s”).','いっしょに=together;えいが=movie;あした=tomorrow',[['Would you like to watch a movie together?','いっしょに|えいが を|みませんか'],['Let’s meet tomorrow.','あした|あいましょう']],['いっしょに ごはん を たべませんか。','Want to eat together?','いい です ね。たべましょう。','いい です ね。たべました。']]]],
+['Connecting ideas',[
+['kudasai','Please: て-form','Verb + てください makes a request. る-verbs swap る for て (みる → みて). Others vary: まつ → まって, のむ → のんで, かく → かいて, はなす → はなして.','まって=wait;ゆっくり=slowly;はなして=speak',[['Please speak slowly.','ゆっくり|はなして ください'],['Please wait a moment.','ちょっと|まって ください']],['すみません、もう いちど おねがいします。','Sorry, once more please.','はい、ゆっくり はなします。','はい、まって たい です。']],
+['te','And then','The て-form chains actions in order. Only the last verb shows tense.','おきて=get up and;かお=face;あらって=wash and',[['I get up and wash my face.','おきて かお を あらいます'],['I ate and went to bed.','ごはん を たべて ねました']],['きのう なに を しました か。','What did you do yesterday?','かいもの を して、かえりました。','かいもの を しました て。']],
+['kara','Because: から','Put the reason first, then から, then the result. This is the reverse of English “because”.','いそがしい=busy;つかれた=tired;いきません=not go',[['I am busy, so I will not go.','いそがしい です から いきません'],['It is hot, so I will drink water.','あつい です から みず を のみます']],['どうして いきません か。','Why aren’t you going?','つかれました から。','から つかれました。']]]]];
+const LS=UNITS.flatMap(u=>u[1]).map(([id,t,why,v,s,c])=>({id,t,why,v:v.split(';').map(x=>x.split('=')),s,c}));
+let P=null;
+const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms(a.filter((_,j)=>j!==i)).map(p=>[x,...p]));
+function accepted(a){const p=a.split('|').map(s=>s.replace(/ /g,'')),end=p.pop();return[p,p.filter(s=>s!=='わたしは')].flatMap(perms).map(o=>o.join('')+end)}
+const flat=a=>a.replace(/\|/g,' ');
+function learn(){const L=S.learn||{},nx=LS.find(l=>!L[l.id]);let n=0;return `<div class="path"><h2>Learn</h2>${UNITS.map(([name,ls],u)=>`<div class="unit"><b>Unit ${u+1}</b><span>${name}</span></div>${ls.map(()=>{const i=n++,l=LS[i],d=L[l.id];return `<button class="node ${d?'done':l===nx?'cur':''}" style="--x:${[0,48,72,48,0,-48,-72,-48][i%8]}px" data-lesson="${i}"><i>${d?'✓':l===nx?'★':i+1}</i><span>${l.t}</span></button>`}).join('')}`).join('')}</div>`}
+function start(i){const l=LS[i],others=LS.flatMap(x=>x.s).filter(x=>!l.s.includes(x)),pickEn=en=>shuffle([en,...shuffle(others).slice(0,2).map(x=>x[0])]);
+ P={l,i:0,miss:0,q:[{k:'tip'},{k:'build',s:l.s[0]},{k:'read',s:l.s[0],o:pickEn(l.s[0][0])},{k:'build',s:l.s[1]},{k:'hear',s:l.s[1],o:pickEn(l.s[1][0])},{k:'chat',o:shuffle([l.c[2],l.c[3]])}]};step()}
+function step(){const x=P.q[P.i];P.sel=[];P.res=null;P.t0=Date.now();
+ if(x&&x.k==='build'){const w=x.s[1].split(/[ |]/);x.o=shuffle([...w,shuffle(['は','を','に','で','が','も']).find(p=>!w.includes(p))])}
+ paint();if(x&&x.k==='hear')say(x.s[1])}
+function paint(){const l=P.l,x=P.q[P.i];
+ if(!x){$('#main').innerHTML=`<div class="les done-scr"><div class="big">✓</div><h2>Lesson complete</h2><p>${P.miss?P.miss+' to review. It will come back.':'No mistakes.'}</p><button class="duo" data-l="quit">Continue</button></div>`;return}
+ const tile=(i,a)=>`<button class="tile jp" lang="ja" ${a}="${i}">${x.o[i]}</button>`,opts=()=>x.o.map((o,i)=>`<button class="opt ${P.sel[0]===i?'on':''}" data-opt="${i}">${o}</button>`).join('');
+ const body=x.k==='tip'?`<h2>${l.t}</h2><p class="tip">${l.why}</p>${l.v.map(([j,e])=>`<button class="opt" data-say="${j}"><b class="jp">${j}</b> ${e}</button>`).join('')}`
+ :x.k==='build'?`<h3>Say this in Japanese</h3><p class="prompt">${x.s[0]}</p><div class="lines">${P.sel.map(i=>tile(i,'data-un')).join('')}</div><div class="bank">${x.o.map((_,i)=>P.sel.includes(i)?'<span class="tile ghosted">　</span>':tile(i,'data-tile')).join('')}</div>`
+ :x.k==='chat'?`<h3>Reply to this</h3><button class="bubble jp" data-say="${l.c[0]}">🔊 ${l.c[0]}</button>${opts()}`
+ :`<h3>${x.k==='read'?'What does this mean?':'What did you hear?'}</h3><button class="bubble jp" data-say="${x.s[1]}">🔊 ${x.k==='read'?flat(x.s[1]):'Play again'}</button>${opts()}`;
+ const ready=x.k==='tip'||P.sel.length,r=P.res;
+ $('#main').innerHTML=`<div class="les"><div class="ltop"><button class="x" data-l="quit" aria-label="Quit lesson">✕</button><span class="bar"><i style="width:${P.i/P.q.length*100}%"></i></span></div>${body}
+ <div class="foot-bar ${r?(r.ok?'ok':'no'):''}" aria-live="polite">${r?`<div><b>${r.ok?'Correct!':'Not quite'}</b><span>${r.msg}</span></div>`:'<div></div>'}<button class="duo" data-l="go" ${ready?'':'disabled'}>${r||x.k==='tip'?'Continue':'Check'}</button></div></div>`}
+function go(){const x=P.q[P.i];if(x.k==='tip'||P.res){P.i++;if(P.i===P.q.length){if(!S.learn)S.learn={};S.learn[P.l.id]=1;rec('g:'+P.l.id,!P.miss,5);save()}return step()}
+ if(!P.sel.length)return;const c=P.l.c;let ok,msg;
+ if(x.k==='build'){ok=accepted(x.s[1]).includes(P.sel.map(i=>x.o[i]).join(''));msg='Answer: '+flat(x.s[1]);say(x.s[1])}
+ else if(x.k==='chat'){ok=x.o[P.sel[0]]===c[2];msg=`“${c[1]}” Natural reply: ${c[2]}`;say(c[2])}
+ else{ok=x.o[P.sel[0]]===x.s[0];msg=flat(x.s[1])+' = '+x.s[0]}
+ if(!ok){P.miss++;P.q.push({...x})}P.res={ok,msg};paint()}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&view==='learn'&&P&&$('.les')&&!e.target.closest('button'))($('[data-l="go"]')||$('[data-l="quit"]')).click()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.lesson)start(+d.lesson);if(d.say)say(d.say);if(d.l==='quit'){P=null;show('learn')}if(d.l==='go')go();
+ if(P&&!P.res){if(d.tile){P.sel.push(+d.tile);say(b.textContent);paint()}if(d.un){P.sel=P.sel.filter(i=>i!==+d.un);paint()}if(d.opt){P.sel=[+d.opt];paint()}}
+ if(d.act==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='kotoba-dojo-progress.json';x.click();URL.revokeObjectURL(u)}});
+document.addEventListener('change',async e=>{if(e.target.id!=='imp')return;try{const d=JSON.parse(await e.target.files[0].text());if(!d.items||!d.srs)throw 0;if(confirm('Replace progress on this device?')){S=Object.assign(blank(),d);save();show('settings')}}catch(x){alert('That file is not a Kotoba Dojo progress export.')}});
 try{if(localStorage.getItem('kotobaDojoEntered')==='1'||S.n)enter('dash')}catch(e){if(S.n)enter('dash')}
 
 </script>
