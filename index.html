@@ -192,7 +192,7 @@ button{cursor:pointer}
 
 <div id="landing" class="land">
   <div class="lnav">
-    <a class="brand" href="#landing">
+    <a class="brand" href="#/">
       <svg class="mark" aria-hidden="true"><use href="#logoMark"/></svg>
       <span class="logo">Kotoba Dojo</span>
     </a>
@@ -501,17 +501,26 @@ function writing(){
   <div class="toolbar"><button class="btn ghost sm" data-act="wundo">Undo</button><button class="btn ghost sm" data-act="wclear">Clear</button><button class="btn ghost sm" data-act="wretry">Retry</button>${g||W.self!==null?'':W.rev?'<button class="btn sm" data-wself="1">I wrote it correctly</button><button class="btn ghost sm" data-wself="0">Not yet</button>':'<button class="btn sm" data-act="reveal">Reveal reference</button>'}<button class="btn ghost sm" data-act="wnext">Next character</button></div></div></div>
  <p class="foot">Stroke data: KanjiVG, CC BY-SA 3.0.</p>`}
 /* ---------- Routing & events ---------- */
-function show(v){view=v;Q=null;document.querySelectorAll('.nav[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
- $('#main').innerHTML={dash,learn,katakana:kata,hiragana:()=>{setKT(false);return hira()},kanji:kan,writing,settings}[v]();if(v==='writing')wInit();if(v==='settings')applyPrefs();window.scrollTo(0,0)}
-function enter(v){try{localStorage.setItem('kotobaDojoEntered','1')}catch(e){}
- $('#landing').classList.add('hidden');$('#app').classList.remove('hidden');show(v||'dash')}
+const VIEWS=['dash','learn','hiragana','katakana','kanji','writing','settings'];
+let hush=0;
+function hashView(){const h=decodeURIComponent((location.hash||'').replace(/^#\/?/,''));return VIEWS.includes(h)?h:null}
+function setHash(h,mode){if(location.hash===h)return;history[mode==='replace'?'replaceState':'pushState']({h},'',h)}
+function show(v,hist){const changed=view!==v||$('#app').classList.contains('hidden');view=v;Q=null;document.querySelectorAll('.nav[data-view]').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+ $('#main').innerHTML={dash,learn,katakana:kata,hiragana:()=>{setKT(false);return hira()},kanji:kan,writing,settings}[v]();if(v==='writing')wInit();if(v==='settings')applyPrefs();window.scrollTo(0,0);
+ if(!hush)setHash('#/'+v,hist|| (changed?'push':'replace'))}
+function enter(v,hist){try{localStorage.setItem('kotobaDojoEntered','1')}catch(e){}
+ $('#landing').classList.add('hidden');$('#app').classList.remove('hidden');show(v||hashView()||'dash',hist)}
+function goHome(){$('#app').classList.add('hidden');$('#landing').classList.remove('hidden');if(!hush)setHash('#/','push');window.scrollTo(0,0)}
+function applyRoute(){if(hush)return;hush=1;try{const v=hashView(),entered=localStorage.getItem('kotobaDojoEntered')==='1'||S.n;
+ if(v)enter(v,'replace');else if((!location.hash||location.hash==='#'||location.hash==='#/')&&entered)enter('dash','replace');else goHome()}finally{hush=0}
+ if(!$('#app').classList.contains('hidden'))setHash('#/'+view,'replace');else if(location.hash&&location.hash!=='#/')setHash('#/','replace')}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id==='demo'){const f=$('#demoA').dataset.f!=='1';$('#demoA').dataset.f=f?'1':'';$('#demoA').innerHTML=f?'<b style="font-size:22px">すい · みず</b><br><small>water</small>':'<small>Tap to reveal the reading</small>';return}
  if(d.act==='enter'){enter(d.go);return}
  if(d.go){enter(d.go);return}
  if(d.view){show(d.view);return}
- if(d.act==='home'){$('#app').classList.add('hidden');$('#landing').classList.remove('hidden');window.scrollTo(0,0);return}
+ if(d.act==='home'){goHome();return}
  if(d.act==='reset'){if(confirm('Reset all progress on this device?')){S=blank();save();show(view)}return}
  if(d.rec){const r=d.rec;if(r==='due')startQuiz(mkD,'hiragana');else if(r==='words'){show('learn');startReview()}else if(r==='write'){wreset(BAS.find(x=>!wrOk(x))||'あ','guided');show('writing')}else{setKT(false);sel=new Set([r.slice(2)]);beginH(false)}return}
  if(d.rule){intro([d.rule],()=>show(view),1);return}
@@ -564,13 +573,13 @@ let KT=false,other=new Set(['Kv','Kk']);
 const setKT=v=>{if(v!==KT){[sel,other]=[other,sel];KT=v}};
 function kata(){setKT(true);return hira()}
 /* ---------- Learn ---------- */
-let talk=null,JA=null;
+let JA=null;
 function pickJA(){const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^ja/i.test(v.lang)),score=v=>/Natural|Neural|Online/i.test(v.name)?0:/Google/i.test(v.name)?1:/Kyoko|Otoya|Nanami|Keita|Ayumi/i.test(v.name)?2:3;
  return vs.sort((a,b)=>score(a)-score(b)||a.name.localeCompare(b.name))[0]||null}
-function localSay(t){if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.88;const v=JA||pickJA();if(v){JA=v;u.voice=v}speechSynthesis.cancel();speechSynthesis.speak(u)}
-function say(raw){const t=String(raw||'').replace(/[ |]/g,'');if(!t)return;if(talk){talk.pause();talk.src='';talk=null}if(window.speechSynthesis)speechSynthesis.cancel();
- const a=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q='+encodeURIComponent(t));talk=a;
- const fail=()=>{if(talk===a){talk=null;localSay(t)}};a.onerror=fail;a.play().catch(fail)}
+let speakTimer=0;
+function localSay(t){if(!window.speechSynthesis)return;const speak=()=>{if(speechSynthesis.paused)speechSynthesis.resume();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.92;const v=JA||pickJA();if(v){JA=v;u.voice=v}speechSynthesis.speak(u)};
+ speechSynthesis.cancel();clearTimeout(speakTimer);speakTimer=setTimeout(speak,40)}
+function say(raw){const t=String(raw||'').replace(/[ |]/g,'');if(t)localSay(t)}
 if(window.speechSynthesis){const warm=()=>{JA=pickJA()};warm();speechSynthesis.addEventListener('voiceschanged',warm)}
 /* lesson: [id, title, hint, words, optional [english, phrases]] */
 const UNITS=[['Hello',[
@@ -677,7 +686,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(P&&!P.res){if(d.tile){P.sel.push(+d.tile);say(b.textContent);paint()}if(d.un){P.sel=P.sel.filter(i=>i!==+d.un);paint()}if(d.opt){P.sel=[+d.opt];paint()}}
  if(d.act==='export'){const u=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'})),x=document.createElement('a');x.href=u;x.download='kotoba-dojo-progress.json';x.click();URL.revokeObjectURL(u)}});
 document.addEventListener('change',async e=>{if(e.target.id!=='imp')return;try{const d=JSON.parse(await e.target.files[0].text());if(!d.items||!d.srs)throw 0;if(confirm('Replace progress on this device?')){S=Object.assign(blank(),d);save();show('settings')}}catch(x){alert('That file is not a Kotoba Dojo progress export.')}});
-try{if(localStorage.getItem('kotobaDojoEntered')==='1'||S.n)enter('dash')}catch(e){if(S.n)enter('dash')}
+window.addEventListener('popstate',applyRoute);window.addEventListener('hashchange',applyRoute);
+try{applyRoute()}catch(e){if(S.n)enter('dash','replace')}
 
 </script>
 </body>
